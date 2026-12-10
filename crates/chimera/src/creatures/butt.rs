@@ -13,6 +13,9 @@ const TENSION: usize = 1; // sphincter tension: 0 = loose and flappy, 1 = tight 
 const PRESSURE: usize = 2; // push (cmH2O)
 const CHEEKS: usize = 3; // cheek openness: 0 = clenched (high pitched), 1 = spread (deep, wet)
 const FLUTTER: usize = 4; // wet sputter: amplitude and jitter
+const CLENCH: usize = 5;     // 0 = relaxed, 1 = fully clenched shut
+const REGULARITY: usize = 6; // 0 = sputtering and chaotic, 1 = steady
+const SPEED: usize = 7;      // multiplies push: 0.3 = slow, 2 = fast
 
 pub struct Butt {
     a: MammalAirway,
@@ -57,23 +60,32 @@ impl CreatureSim for Butt {
     }
     fn control(&mut self, p: &[f64], gate: f64, _dt: f64) {
         let a = &mut self.a;
-        let tension = p[TENSION];
         let flutter = p[FLUTTER];
 
+        // Tension: square-root curve, so the low and middle range closes the glottis more.
+        let t = p[TENSION].sqrt();
+        let clench = p[CLENCH];
+        let reg = p[REGULARITY];
+        let speed = p[SPEED];
+
         // Push: the lungs are the pressure source, scaled by the gate so it only sounds when held.
-        a.net.set_fixed_pressure(a.lungs, p[PRESSURE] * CMH2O * gate);
+        a.net.set_fixed_pressure(a.lungs, p[PRESSURE] * speed * CMH2O * gate);
 
         // Sphincter: tighter = more closed, buzzier source. Looser = more airflow noise.
+
         let g = &mut a.glottis_src.params;
         g.f0 = p[PITCH];
-        g.amplitude = 0.7 + 0.3 * tension;
-        g.abduction = 0.05 + 0.6 * (1.0 - tension);
-        g.open_quotient = 0.35 + 0.3 * (1.0 - tension);
-        g.closure_sharpness = 0.6 + 0.4 * tension;
+        g.amplitude = 0.7 + 0.3 * t;
+        // Clench goes all the way to zero abduction, so the glottis can fully close.
+        g.abduction = (0.6 * (1.0 - t)) * (1.0 - clench);
+        g.open_quotient = 0.35 + 0.3 * (1.0 - t) * (1.0 - clench);
+        g.closure_sharpness = 0.6 + 0.4 * t + 0.4 * clench;
         g.effort = 1.0;
-        g.chaos = 0.6 + 0.4 * flutter;
-        g.jitter = 0.03 + 0.12 * flutter;
-        g.shimmer = 0.1 + 0.4 * flutter;
+        // Regularity: 0 gives heavy chaos, jitter and shimmer. 1 gives almost none.
+        let irregular = 1.0 - reg;
+        g.chaos = 0.1 + 0.9 * irregular;
+        g.jitter = 0.005 + 0.15 * irregular;
+        g.shimmer = 0.02 + 0.5 * irregular;
         g.drift = 10.0;
 
         // Pharynx: fixed. The cheeks shape the oral tube: spread = wide and deep, clenched = narrow.
@@ -119,6 +131,9 @@ pub fn def() -> CreatureDef {
             ParamDef::new("pressure", "Push", 3.0, 40.0, 22.0).unit("cmH₂O").smooth(0.03),
             ParamDef::new("cheeks", "Cheek spread", 0.0, 1.0, 0.6).smooth(0.05),
             ParamDef::new("flutter", "Flutter (wet sputter)", 0.0, 1.0, 0.5).smooth(0.04),
+            ParamDef::new("clench", "Sphincter clench", 0.0, 1.0, 0.0).smooth(0.05),
+            ParamDef::new("regularity", "Regularity", 0.0, 1.0, 0.5).smooth(0.05),
+            ParamDef::new("speed", "Airflow speed", 0.3, 2.0, 1.0).smooth(0.03),
         ],
         calls: vec![
             CallDef::new(
