@@ -26,8 +26,8 @@ const REGULARITY: usize = 6;
 const SPEED: usize = 7;
 
 /// Notes below this fire calls; notes at or above it hold a fart at that pitch.
-const SPLIT: u8 = 48; // C3
-const CALLS: [(u8, &str); 3] = [(36, "toot"), (37, "sputter"), (38, "squeak")];
+const SPLIT: u8 = 04; // the lowest notes
+const CALLS: [(u8, &str); 3] = [(01, "toot"), (02, "sputter"), (03, "squeak")];
 
 fn knob(name: &str, min: f32, max: f32, default: f32) -> FloatParam {
     FloatParam::new(name, default, FloatRange::Linear { min, max }).with_smoother(SmoothingStyle::Linear(20.0))
@@ -64,7 +64,7 @@ impl Default for ButtParams {
             gain: FloatParam::new("Gain", 0.0, FloatRange::Linear { min: -30.0, max: 12.0 })
                 .with_smoother(SmoothingStyle::Linear(20.0))
                 .with_unit(" dB"),
-            pitch: FloatParam::new("Sphincter Pitch", 70.0, FloatRange::Skewed { min: 30.0, max: 220.0, factor: FloatRange::skew_factor(-1.0) })
+            pitch: FloatParam::new("Sphincter Pitch", 70.0, FloatRange::Skewed { min: 20.0, max: 2200.0, factor: FloatRange::skew_factor(-1.0) })
                 .with_smoother(SmoothingStyle::Linear(20.0))
                 .with_unit(" Hz"),
             tension: knob("Sphincter Tension", 0.0, 1.0, 0.3),
@@ -186,7 +186,7 @@ fn butt_pad(ui: &mut egui::Ui, p: &ButtParams, s: &ParamSetter) {
         let d = r.drag_delta();
         set(s, &p.tension, p.tension.value() + d.x / 200.0, 0.0, 1.0);
         let hz = p.pitch.value() * (-d.y * 0.01).exp();
-        set(s, &p.pitch, hz, 30.0, 220.0);
+        set(s, &p.pitch, hz, 20.0, 2200.0);
     }
 
     painter.text(
@@ -421,6 +421,9 @@ impl Vst3Plugin for Butt {
 }
 
 nih_export_clap!(Butt);
+
+#[cfg(not(target_os = "macos"))]
+#[allow(semicolon_in_expressions_from_macros)]
 nih_export_vst3!(Butt);
 
 #[cfg(target_os = "macos")]
@@ -428,3 +431,4 @@ clap_wrapper::export_vst3!();
 
 #[cfg(target_os = "macos")]
 clap_wrapper::export_auv2!();
+

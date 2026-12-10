@@ -126,7 +126,7 @@ pub fn def() -> CreatureDef {
         oversample: 2,
         gate_times: None,
         params: vec![
-            ParamDef::new("pitch", "Sphincter pitch", 30.0, 220.0, 70.0).unit("Hz").log().smooth(0.05).pitch(),
+            ParamDef::new("pitch", "Sphincter pitch", 20.0, 2200.0, 70.0).unit("Hz").log().smooth(0.05).pitch(),
             ParamDef::new("tension", "Sphincter tension", 0.0, 1.0, 0.3).smooth(0.05),
             ParamDef::new("pressure", "Push", 3.0, 40.0, 22.0).unit("cmH₂O").smooth(0.03),
             ParamDef::new("cheeks", "Cheek spread", 0.0, 1.0, 0.6).smooth(0.05),
