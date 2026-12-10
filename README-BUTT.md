@@ -4,7 +4,10 @@ because it's possible.
 
 ![VST picture](crates/butt-plugin/Screenshot.png)
 
+## How to use
 
+Play any key above C3. Tweak the knobs and the graphic updates.
+Note: There is a specific graphic just for the bestiary version as well, the best way to make actual plugins according to Claude was just to rewrite the plugin GUI in rust, so that's what happened.
 
 ## Downloads?
 
