@@ -60,7 +60,7 @@ pub struct ButtParams {
 impl Default for ButtParams {
     fn default() -> Self {
         Self {
-            editor_state: EguiState::from_size(440, 470),
+            editor_state: EguiState::from_size(440, 560),
             gain: FloatParam::new("Gain", 0.0, FloatRange::Linear { min: -30.0, max: 12.0 })
                 .with_smoother(SmoothingStyle::Linear(20.0))
                 .with_unit(" dB"),
@@ -198,6 +198,49 @@ fn butt_pad(ui: &mut egui::Ui, p: &ButtParams, s: &ParamSetter) {
     );
 }
 
+/// Cheap, repeatable pseudo-random value in 0..1 for particle `x`. No rand crate needed.
+fn hash(x: f32) -> f32 {
+    (x.sin() * 43758.547).fract().abs()
+}
+
+/// A plume of particles that comes out of the butt. Its count, speed, spread and wobble
+/// follow the knobs, so it changes as you turn them.
+fn wind(ui: &mut egui::Ui, p: &ButtParams) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(360.0, 90.0), egui::Sense::hover());
+    let painter = ui.painter_at(rect);
+    let t = ui.input(|i| i.time) as f32;
+    ui.ctx().request_repaint(); // keep the animation running
+
+    let push = ((p.pressure.value() - 3.0) / 37.0).clamp(0.0, 1.0);
+    let flutter = p.flutter.value();
+    let tension = p.tension.value();
+    let regular = p.regularity.value();
+    let speed = p.speed.value();
+
+    let spread = 4.0 + 30.0 * (1.0 - tension); // loose sphincter fans out
+    let wobble = (1.0 - regular) * flutter * 10.0; // irregular airflow jitters
+    let count = 20 + (push * 80.0) as usize;
+    let rate = (0.3 + push) * speed * 0.5; // how fast particles travel
+    let origin = egui::pos2(rect.left() + 10.0, rect.center().y);
+
+    for i in 0..count {
+        let seed = i as f32 + 1.0;
+        // Each particle has a life from 0 (leaving the butt) to 1 (faded out).
+        let life = (hash(seed) + t * rate).fract();
+        let x = origin.x + life * (rect.width() - 20.0);
+        let y = origin.y
+            + (hash(seed * 2.3) - 0.5) * spread * life
+            + (t * 8.0 + seed).sin() * wobble * life;
+        let alpha = ((1.0 - life) * 200.0) as u8;
+        let radius = 1.5 + 2.5 * life;
+        painter.circle_filled(
+            egui::pos2(x, y),
+            radius,
+            egui::Color32::from_rgba_unmultiplied(220, 235, 255, alpha),
+        );
+    }
+}
+
 /// A rotary knob. named dial to not interfere with prev knob. Drag up or down to change the value. Dragging is one undoable gesture,
 /// so the host records it as a single change.
 fn dial(ui: &mut egui::Ui, setter: &ParamSetter, p: &FloatParam, label: &str) {
@@ -268,6 +311,7 @@ impl Plugin for Butt {
             move |ctx, setter, _| {
                 egui::CentralPanel::default().show(ctx, |ui| {
                     butt_pad(ui, &params, setter);
+                    wind(ui, &params);
                     ui.horizontal_wrapped(|ui| {
                         dial(ui, setter, &params.pitch, "Pitch");
                         dial(ui, setter, &params.tension, "Tension");
@@ -377,6 +421,10 @@ impl Vst3Plugin for Butt {
 }
 
 nih_export_clap!(Butt);
-clap_wrapper::export_vst3!();
-clap_wrapper::export_auv2!();
+nih_export_vst3!(Butt);
 
+#[cfg(target_os = "macos")]
+clap_wrapper::export_vst3!();
+
+#[cfg(target_os = "macos")]
+clap_wrapper::export_auv2!();
