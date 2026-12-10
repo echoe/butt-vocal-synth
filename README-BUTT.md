@@ -4,11 +4,20 @@ because it's possible.
 
 ![VST picture](crates/butt-plugin/Screenshot.png)
 
-## How to run locally
 
-To run locally in a web browser, download this and bun, and then:
+
+## Downloads?
+
+I've built images locally of this plugin. They've only been tested there, but you can download them if you want:
+https://github.com/echoe/butt-vocal-synth/releases/tag/v0.0.1
+
+## How to run locally in Chimera
+
+The Butt synth is in the Bestiary. To run it locally in a web browser, download this and bun, and then:
 bun install;
 bun run dev
+
+Click through and have fun :)
 
 ## How to build the VST
 
@@ -45,8 +54,7 @@ cd to directory with code.
 cargo build -p butt-plugin;
 crates/butt-plugin/macos/build.sh --install
 
-This only builds a CLAP plugin for MacOS. It works well enough for me.
-
+NOTE: This only builds a CLAP plugin for MacOS in my testing. It works well enough for me.
 
 #### Windows:
 cd to directory with code in powershell.
