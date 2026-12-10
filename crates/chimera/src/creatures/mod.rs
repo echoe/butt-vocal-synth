@@ -7,6 +7,7 @@ pub mod seal;
 pub mod songbird;
 pub mod types;
 pub mod voice;
+pub mod butt;
 
 pub use types::{CreatureDef, CreatureSim};
 pub use voice::{CreatureTelemetry, CreatureVoice};
@@ -14,7 +15,7 @@ pub use voice::{CreatureTelemetry, CreatureVoice};
 use std::sync::LazyLock;
 
 /// Creature registry (built once; [`init`] forces it).
-pub static CREATURES: LazyLock<Vec<CreatureDef>> = LazyLock::new(|| vec![songbird::def(), seal::def(), alligator::def(), elephant::def()]);
+pub static CREATURES: LazyLock<Vec<CreatureDef>> = LazyLock::new(|| vec![songbird::def(), seal::def(), alligator::def(), elephant::def(), butt::def()]);
 
 pub fn creature_by_id(id: &str) -> Option<&'static CreatureDef> {
     CREATURES.iter().find(|c| c.id == id)

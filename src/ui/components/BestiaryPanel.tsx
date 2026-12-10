@@ -11,6 +11,7 @@ import { Chip, Screen } from "./Screen.tsx";
 import { EncoderPages, type EncoderPage } from "./Encoder.tsx";
 import { Spectrogram } from "./Spectrogram.tsx";
 import { CreatureTubes } from "./CreatureTubes.tsx";
+import { ButtPad, type ButtValues } from "./ButtPad.tsx";
 
 /** Thumbnail: the creature's outline in blue with its airway traced in amber. */
 const Thumb = memo(function Thumb({ def }: { def: CreatureDef }) {
@@ -119,6 +120,22 @@ function Params({ def }: { def: CreatureDef }) {
   );
 }
 
+/** Feeds ButtPad from the store, falling back to each param's default. */
+function ButtControl({ def }: { def: CreatureDef }) {
+  const cparams = useStore((s) => s.cparams[def.id]);
+  const setCParam = useStore((s) => s.setCParam);
+  const get = (key: keyof ButtValues) =>
+    cparams?.[key] ?? def.params.find((p) => p.key === key)?.default ?? 0;
+  const values: ButtValues = {
+    pitch: get("pitch"),
+    tension: get("tension"),
+    pressure: get("pressure"),
+    cheeks: get("cheeks"),
+    flutter: get("flutter"),
+  };
+  return <ButtPad values={values} onChange={(k, v) => setCParam(k, v)} />;
+}
+
 /** Bestiary's right column: the calls, the creatures, the waterfall, the controls, the airway, the keys. */
 export function BestiaryRight() {
   const creature = useStore((s) => s.creature);
@@ -133,6 +150,7 @@ export function BestiaryRight() {
         <Spectrogram />
       </Screen>
       <Screen className="s-cparams" title="Controls">
+        {def?.id === "butt" && <ButtControl def={def} />}
         {def && <Params def={def} />}
       </Screen>
       <Screen watch className="s-airway" title="Airway" sub="Each tube unrolled">

@@ -70,4 +70,19 @@ export const CREATURE_VISUALS: Record<string, CreatureVisual> = {
     tubeScale: 3,
     sources: [{ key: "glottis", at: [95, 38], label: "Vocal folds" }, { key: "lips", at: [136, 70], label: "Trunk valve" }],
   },
+  "butt": {
+    view: { x0: -120, x1: 120, y0: -60, y1: 60 },
+    silhouette: [[-100, 0], [-80, 35], [-30, 55], [30, 55], [80, 35], [100, 0], [80, -35], [30, -50], [-30, -50], [-80, -35]],
+    parts: [
+      { shade: 0.3, pts: [[-10, -40], [0, -48], [10, -40]], stroke: true },  // the crack
+    ],
+    tubes: [
+      { tube: "trachea", path: [[-40, -20], [-20, -15], [0, -10]], label: "Trachea" },
+      { tube: "pharynx", path: [[0, -10], [20, -5], [40, -5]], label: "Pharynx" },
+      { tube: "oral", path: [[40, -5], [70, -5], [95, -2]], label: "Cheeks" },
+      { tube: "nasal", path: [[40, 0], [70, 2], [95, 3]], label: "Nostril" },
+    ],
+    tubeScale: 1.05,
+    sources: [{ key: "glottis", at: [0, -10], label: "Sphincter" }],
+  },
 };
