@@ -16,7 +16,7 @@ https://github.com/echoe/butt-vocal-synth/releases/tag/v0.0.1
 
 ## How to run locally in Chimera
 
-The Butt synth is in the Beastiary. To run it locally in a web browser, download this and bun and prerequisites, and then:
+The Butt synth is in the Bestiary. To run it locally in a web browser, download this and bun and prerequisites, and then:
 bun install;
 bun run dev
 
